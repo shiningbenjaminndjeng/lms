@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }}{% endblock %}
+{% block page_title %}Détail du cours{% endblock %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('edit_course', cid=course.id) }}" class="btn btn-secondary btn-sm">Modifier</a>
+<form method="POST" action="{{ url_for('delete_course', cid=course.id) }}" style="display:inline" onsubmit="return confirm('Supprimer ce cours ?')">
+  <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+</form>
+{% endblock %}
+
+{% block content %}
+<div class="detail-layout">
+  <!-- LEFT: course info + lessons -->
+  <div class="detail-main">
+    <!-- Course info -->
+    <div class="card">
+      <div class="course-detail-header" data-cat="{{ course.category }}">
+        <div class="course-detail-icon">{{ (course.category or 'C')[0] }}</div>
+        <div class="course-detail-info">
+          <h2 class="course-detail-title">{{ course.title }}</h2>
+          <div class="course-detail-meta">
+            <span class="badge badge-blue">{{ course.category }}</span>
+            <span class="badge badge-purple">{{ course.level }}</span>
+            <span class="badge badge-gray">{{ course.duration }}h</span>
+            <span class="badge badge-gray">par {{ course.instructor_name }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="course-description">{{ course.description or 'Aucune description' }}</p>
+      </div>
+    </div>
+
+    <!-- Lessons -->
+    <div class="card" style="margin-top:1.5rem">
+      <div class="card-header">
+        <h2 class="card-title">
+          Leçons
+          <span class="badge badge-blue" style="margin-left:.5rem">{{ lessons|length }}</span>
+        </h2>
+        <button class="btn btn-accent btn-sm" onclick="togglePanel('add-lesson-panel')">+ Ajouter</button>
+      </div>
+
+      <!-- Add lesson form -->
+      <div id="add-lesson-panel" class="slide-panel" style="display:none">
+        <form method="POST" action="{{ url_for('add_lesson', cid=course.id) }}" class="panel-form">
+          <div class="form-row">
+            <div class="form-group flex-2">
+              <label class="form-label">Titre de la leçon</label>
+              <input type="text" name="title" class="form-input" placeholder="ex: Introduction aux variables" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Type</label>
+              <select name="content_type" class="form-input form-select">
+                <option value="text">📝 Texte</option>
+                <option value="video">🎥 Vidéo</option>
+                <option value="pdf">📄 PDF</option>
+                <option value="quiz">✏️ Quiz</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Durée (min)</label>
+              <input type="number" name="duration" class="form-input" placeholder="30" min="1" value="30">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Contenu / URL</label>
+            <textarea name="content" class="form-input form-textarea" rows="3" placeholder="Contenu texte ou URL..."></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-accent btn-sm">Ajouter la leçon</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="togglePanel('add-lesson-panel')">Annuler</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card-body p0">
+        {% for lesson in lessons %}
+        <div class="lesson-item">
+          <div class="lesson-order">{{ lesson.order_num }}</div>
+          <div class="lesson-type-icon type-{{ lesson.content_type }}">
+            {% if lesson.content_type == 'video' %}🎥
+            {% elif lesson.content_type == 'pdf' %}📄
+            {% elif lesson.content_type == 'quiz' %}✏️
+            {% else %}📝{% endif %}
+          </div>
+          <div class="lesson-body">
+            <div class="lesson-title">{{ lesson.title }}</div>
+            <div class="lesson-meta">{{ lesson.content_type|capitalize }} · {{ lesson.duration }} min</div>
+          </div>
+          <form method="POST" action="{{ url_for('delete_lesson', lid=lesson.id) }}" onsubmit="return confirm('Supprimer cette leçon ?')">
+            <button type="submit" class="btn-icon btn-danger-ghost" title="Supprimer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+            </button>
+          </form>
+        </div>
+        {% else %}
+        <div class="empty-state-sm">Aucune leçon — ajoutez-en une ci-dessus !</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: enrollments + quizzes -->
+  <div class="detail-sidebar">
+    <!-- Enrollments -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Inscrits <span class="badge badge-blue">{{ enrollments|length }}</span></h2>
+      </div>
+      <div class="card-body p0">
+        {% for e in enrollments %}
+        <div class="enroll-item">
+          <div class="avatar-sm">{{ e.username[0].upper() }}</div>
+          <div class="enroll-body">
+            <div class="enroll-name">{{ e.username }}</div>
+            <div class="progress-mini">
+              <div class="progress-mini-bar" style="width:{{ e.progress }}%"></div>
+            </div>
+          </div>
+          <div class="enroll-right">
+            <span class="progress-mini-text">{{ e.progress }}%</span>
+            {% if e.completed_at %}<span class="badge badge-green badge-xs">✓</span>{% endif %}
+          </div>
+        </div>
+        {% else %}
+        <div class="empty-state-sm">Aucun inscrit</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Quizzes -->
+    <div class="card" style="margin-top:1.5rem">
+      <div class="card-header">
+        <h2 class="card-title">Quiz <span class="badge badge-purple">{{ quizzes|length }}</span></h2>
+        <a href="{{ url_for('quizzes') }}" class="card-link">Gérer →</a>
+      </div>
+      <div class="card-body p0">
+        {% for q in quizzes %}
+        <div class="list-item">
+          <div class="quiz-icon">✏️</div>
+          <div class="list-item-body">
+            <a href="{{ url_for('quiz_detail', qid=q.id) }}" class="list-item-title">{{ q.title }}</a>
+            <div class="list-item-meta">{{ q.q_count }} questions</div>
+          </div>
+        </div>
+        {% else %}
+        <div class="empty-state-sm">Aucun quiz</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

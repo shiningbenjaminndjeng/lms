@@ -1,0 +1,100 @@
+ {% extends "base.html" %}
+{% block title %}Quiz{% endblock %}
+{% block page_title %}Quiz{% endblock %}
+{% block page_subtitle %}<p class="page-subtitle">Créez et gérez vos évaluations</p>{% endblock %}
+
+{% block topbar_actions %}
+<button class="btn btn-accent btn-sm" onclick="togglePanel('new-quiz-panel')">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  Nouveau quiz
+</button>
+{% endblock %}
+
+{% block content %}
+
+<!-- New quiz panel -->
+<div id="new-quiz-panel" class="slide-panel card" style="display:none; margin-bottom:1.5rem">
+  <div class="card-header">
+    <h3 class="card-title">Créer un quiz</h3>
+    <button class="btn btn-ghost btn-sm" onclick="togglePanel('new-quiz-panel')">✕</button>
+  </div>
+  <div class="card-body">
+    <form method="POST" action="{{ url_for('new_quiz') }}">
+      <div class="form-row">
+        <div class="form-group flex-2">
+          <label class="form-label">Titre du quiz</label>
+          <input type="text" name="title" class="form-input" placeholder="ex: Quiz Python — Bases" required>
+        </div>
+        <div class="form-group flex-2">
+          <label class="form-label">Cours associé</label>
+          <select name="course_id" class="form-input form-select" required>
+            <option value="">— Choisir un cours —</option>
+            {% for c in courses %}
+            <option value="{{ c.id }}">{{ c.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <input type="text" name="description" class="form-input" placeholder="Description du quiz…">
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-accent btn-sm">Créer le quiz</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- QUIZ GRID -->
+{% if quizzes %}
+<div class="courses-grid">
+  {% for q in quizzes %}
+  <div class="course-card">
+    <div class="course-card-header" style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)">
+      <div class="course-cat-icon">✏️</div>
+      <span class="badge badge-purple badge-sm">Quiz</span>
+    </div>
+    <div class="course-card-body">
+      <div class="course-category-tag">{{ q.course_title }}</div>
+      <h3 class="course-title"><a href="{{ url_for('quiz_detail', qid=q.id) }}">{{ q.title }}</a></h3>
+      <p class="course-desc">{{ q.description or 'Aucune description' }}</p>
+      <div class="course-meta">
+        <span class="course-meta-item">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          {{ q.q_count }} questions
+        </span>
+        <span class="course-meta-item">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          {{ q.attempts }} tentatives
+        </span>
+        <span class="course-meta-item">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Moy. {{ q.avg_score|round|int }}%
+        </span>
+      </div>
+    </div>
+    <div class="course-card-footer">
+      <div class="score-indicator {% if q.avg_score >= 75 %}score-green{% elif q.avg_score >= 50 %}score-amber{% else %}score-gray{% endif %}">
+        <div class="score-bar" style="width:{{ q.avg_score|round|int }}%"></div>
+        <span>Score moyen : {{ q.avg_score|round|int }}%</span>
+      </div>
+      <div class="course-actions">
+        <a href="{{ url_for('quiz_detail', qid=q.id) }}" class="btn btn-sm btn-secondary">Gérer</a>
+        <form method="POST" action="{{ url_for('delete_quiz', qid=q.id) }}" style="display:inline" onsubmit="return confirm('Supprimer ce quiz ?')">
+          <button type="submit" class="btn btn-sm btn-ghost btn-danger-ghost">Suppr.</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">✏️</div>
+  <h3>Aucun quiz</h3>
+  <p>Créez votre premier quiz d'évaluation !</p>
+  <button class="btn btn-accent" onclick="togglePanel('new-quiz-panel')">Créer un quiz</button>
+</div>
+{% endif %}
+{% endblock %}

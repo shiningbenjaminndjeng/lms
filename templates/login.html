@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion — EduPlatform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Nunito+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-page">
+
+<div class="login-split">
+  <!-- LEFT PANEL -->
+  <div class="login-left">
+    <div class="login-left-content">
+      <div class="login-brand">
+        <div class="logo-mark">E</div>
+        <span class="logo-name">EduPlatform</span>
+      </div>
+      <h2 class="login-tagline">Apprenez.<br>Progressez.<br>Réussissez.</h2>
+      <p class="login-desc">Une plateforme pensée pour les formateurs et leurs apprenants. Simple, efficace, humaine.</p>
+      <div class="login-stats-row">
+        <div class="login-stat"><span class="login-stat-num">6</span><span>Cours</span></div>
+        <div class="login-stat"><span class="login-stat-num">6</span><span>Apprenants</span></div>
+        <div class="login-stat"><span class="login-stat-num">4</span><span>Quiz</span></div>
+      </div>
+    </div>
+    <div class="login-left-deco">
+      <div class="deco-circle deco-1"></div>
+      <div class="deco-circle deco-2"></div>
+      <div class="deco-circle deco-3"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="login-right">
+    <div class="login-form-wrap">
+      <h1 class="login-title">Connexion</h1>
+      <p class="login-hint-text">Entrez vos identifiants pour accéder à la plateforme.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for cat, msg in messages %}
+          <div class="flash flash-{{ cat }}">{{ msg }}<button onclick="this.parentElement.remove()">×</button></div>
+        {% endfor %}{% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('login') }}" class="login-form">
+        <div class="field">
+          <label class="field-label">Email</label>
+          <input type="email" name="email" class="field-input" placeholder="vous@exemple.com" required autocomplete="email">
+        </div>
+        <div class="field">
+          <label class="field-label">Mot de passe</label>
+          <input type="password" name="password" class="field-input" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-accent btn-full">Se connecter →</button>
+      </form>
+
+      <div class="demo-accounts">
+        <p class="demo-title">Comptes de démo</p>
+        <div class="demo-grid">
+          <button class="demo-btn" onclick="fillLogin('admin@lms.com','admin123')">
+            <span class="demo-role admin">Admin</span>
+            <span class="demo-email">admin@lms.com</span>
+          </button>
+          <button class="demo-btn" onclick="fillLogin('martin@lms.com','martin123')">
+            <span class="demo-role instructor">Formateur</span>
+            <span class="demo-email">martin@lms.com</span>
+          </button>
+          <button class="demo-btn" onclick="fillLogin('alice@lms.com','student123')">
+            <span class="demo-role student">Étudiant</span>
+            <span class="demo-email">alice@lms.com</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function fillLogin(email, pass) {
+  document.querySelector('input[name=email]').value = email;
+  document.querySelector('input[name=password]').value = pass;
+}
+</script>
+</body>
+</html>

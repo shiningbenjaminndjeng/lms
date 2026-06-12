@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}{{ student.username }}{% endblock %}
+{% block page_title %}Fiche apprenant{% endblock %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('students') }}" class="btn btn-ghost btn-sm">← Retour</a>
+{% endblock %}
+
+{% block content %}
+<div class="detail-layout">
+  <div class="detail-main">
+
+    <!-- Profile card -->
+    <div class="card">
+      <div class="card-body">
+        <div class="student-profile">
+          <div class="student-avatar-lg">{{ student.username[0].upper() }}</div>
+          <div class="student-profile-info">
+            <h2 class="student-name">{{ student.username }}</h2>
+            <p class="student-email">{{ student.email }}</p>
+            <div class="student-badges">
+              <span class="badge badge-blue">{{ enrollments|length }} cours</span>
+              <span class="badge badge-green">{{ enrollments|selectattr('completed_at')|list|length }} complétés</span>
+              {% if enrollments %}
+              <span class="badge badge-amber">
+                {{ (enrollments|sum(attribute='progress') / enrollments|length)|round|int }}% moy.
+              </span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Enrollments -->
+    <div class="card" style="margin-top:1.5rem">
+      <div class="card-header">
+        <h2 class="card-title">Cours inscrits <span class="badge badge-blue">{{ enrollments|length }}</span></h2>
+        {% if available_courses %}
+        <button class="btn btn-accent btn-sm" onclick="togglePanel('enroll-panel')">+ Inscrire</button>
+        {% endif %}
+      </div>
+
+      <!-- Enroll form -->
+      <div id="enroll-panel" class="slide-panel" style="display:none">
+        <form method="POST" action="{{ url_for('enroll_student', sid=student.id) }}" class="panel-form">
+          <div class="form-row">
+            <div class="form-group flex-2">
+              <label class="form-label">Sélectionner un cours</label>
+              <select name="course_id" class="form-input form-select" required>
+                <option value="">— Choisir un cours —</option>
+                {% for c in available_courses %}
+                <option value="{{ c.id }}">{{ c.title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-accent btn-sm">Inscrire</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="togglePanel('enroll-panel')">Annuler</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card-body p0">
+        {% for e in enrollments %}
+        <div class="enroll-detail-item">
+          <div class="enroll-detail-icon" data-cat="{{ e.category }}">{{ (e.category or 'C')[0] }}</div>
+          <div class="enroll-detail-body">
+            <div class="enroll-course-title">{{ e.course_title }}</div>
+            <div class="enroll-course-meta">{{ e.category }} · Inscrit le {{ e.enrolled_at[:10] }}</div>
+            <div class="progress-bar" style="margin-top:.5rem">
+              <div class="progress-fill" style="width:{{ e.progress }}%"></div>
+            </div>
+          </div>
+          <div class="enroll-detail-right">
+            <span class="progress-pct" style="font-size:.9rem">{{ e.progress }}%</span>
+            {% if e.completed_at %}
+              <span class="badge badge-green">Terminé ✓</span>
+            {% else %}
+              <div class="progress-control">
+                <input type="range" class="progress-slider" value="{{ e.progress }}"
+                       min="0" max="100" data-eid="{{ e.id }}"
+                       oninput="updateProgress(this)">
+              </div>
+            {% endif %}
+          </div>
+        </div>
+        {% else %}
+        <div class="empty-state-sm">Aucune inscription</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar: quiz attempts -->
+  <div class="detail-sidebar">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Quiz passés <span class="badge badge-purple">{{ attempts|length }}</span></h2>
+      </div>
+      <div class="card-body p0">
+        {% for a in attempts %}
+        <div class="attempt-item">
+          <div class="attempt-icon">✏️</div>
+          <div class="attempt-body">
+            <div class="attempt-quiz">{{ a.quiz_title }}</div>
+            <div class="attempt-course">{{ a.course_title }}</div>
+          </div>
+          <div class="attempt-score {% if a.score >= 75 %}score-green{% elif a.score >= 50 %}score-amber{% else %}score-red{% endif %}">
+            {{ a.score|round|int }}%
+          </div>
+        </div>
+        {% else %}
+        <div class="empty-state-sm">Aucune tentative de quiz</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

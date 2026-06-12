@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}LMS{% endblock %} — EduPlatform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Nunito+Sans:wght@300;400;500;600;700&family=Nunito+Sans:ital@1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- TOP NAVIGATION -->
+<header class="topnav">
+  <div class="nav-inner">
+    <a href="{{ url_for('dashboard') }}" class="nav-logo">
+      <div class="logo-mark">E</div>
+      <span class="logo-name">EduPlatform</span>
+    </a>
+
+    <nav class="nav-links">
+      <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+        Tableau de bord
+      </a>
+      <a href="{{ url_for('courses') }}" class="nav-link {% if 'course' in request.endpoint %}active{% endif %}">
+        Cours
+      </a>
+      <a href="{{ url_for('students') }}" class="nav-link {% if 'student' in request.endpoint %}active{% endif %}">
+        Apprenants
+      </a>
+      <a href="{{ url_for('quizzes') }}" class="nav-link {% if 'quiz' in request.endpoint %}active{% endif %}">
+        Quiz
+      </a>
+    </nav>
+
+    <div class="nav-right">
+      {% block topbar_actions %}{% endblock %}
+      <div class="nav-user">
+        <div class="nav-avatar">{{ session.username[0].upper() if session.username else 'U' }}</div>
+        <div class="nav-user-info">
+          <span class="nav-username">{{ session.username }}</span>
+          <a href="{{ url_for('logout') }}" class="nav-logout">Déconnexion</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="page-header-inner">
+    <h1 class="page-title">{% block page_title %}{% endblock %}</h1>
+    {% block page_subtitle %}<p class="page-subtitle"></p>{% endblock %}
+  </div>
+</div>
+
+<!-- FLASH MESSAGES -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-zone">
+      {% for cat, msg in messages %}
+        <div class="flash flash-{{ cat }}">
+          <span>{{ msg }}</span>
+          <button onclick="this.parentElement.remove()">×</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- CONTENT -->
+<main class="content">
+  {% block content %}{% endblock %}
+</main>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

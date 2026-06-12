@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}{{ quiz.title }}{% endblock %}
+{% block page_title %}Quiz{% endblock %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('quizzes') }}" class="btn btn-ghost btn-sm">← Retour</a>
+<form method="POST" action="{{ url_for('delete_quiz', qid=quiz.id) }}" style="display:inline" onsubmit="return confirm('Supprimer ce quiz ?')">
+  <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+</form>
+{% endblock %}
+
+{% block content %}
+<div class="detail-layout">
+  <div class="detail-main">
+
+    <!-- Quiz info -->
+    <div class="card">
+      <div class="course-detail-header" style="background: linear-gradient(135deg, #4f46e5, #7c3aed)">
+        <div class="course-detail-icon">✏️</div>
+        <div class="course-detail-info">
+          <h2 class="course-detail-title">{{ quiz.title }}</h2>
+          <div class="course-detail-meta">
+            <span class="badge badge-purple">{{ quiz.course_title }}</span>
+            <span class="badge badge-blue">{{ questions|length }} questions</span>
+          </div>
+        </div>
+      </div>
+      {% if quiz.description %}
+      <div class="card-body">
+        <p class="course-description">{{ quiz.description }}</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Questions management -->
+    <div class="card" style="margin-top:1.5rem">
+      <div class="card-header">
+        <h2 class="card-title">Questions <span class="badge badge-blue">{{ questions|length }}</span></h2>
+        <button class="btn btn-accent btn-sm" onclick="togglePanel('add-question-panel')">+ Ajouter</button>
+      </div>
+
+      <!-- Add question form -->
+      <div id="add-question-panel" class="slide-panel" style="display:none">
+        <form method="POST" action="{{ url_for('add_question', qid=quiz.id) }}" class="panel-form" id="question-form">
+          <div class="form-group">
+            <label class="form-label">Question</label>
+            <input type="text" name="text" class="form-input" placeholder="ex: Quel mot-clé définit une fonction en Python ?" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Réponses (sélectionnez la bonne)</label>
+            <div class="answers-builder" id="answers-builder">
+              <div class="answer-option">
+                <input type="radio" name="correct" value="0" checked>
+                <input type="text" name="answers[]" class="form-input answer-input" placeholder="Réponse A" required>
+              </div>
+              <div class="answer-option">
+                <input type="radio" name="correct" value="1">
+                <input type="text" name="answers[]" class="form-input answer-input" placeholder="Réponse B" required>
+              </div>
+              <div class="answer-option">
+                <input type="radio" name="correct" value="2">
+                <input type="text" name="answers[]" class="form-input answer-input" placeholder="Réponse C">
+              </div>
+              <div class="answer-option">
+                <input type="radio" name="correct" value="3">
+                <input type="text" name="answers[]" class="form-input answer-input" placeholder="Réponse D">
+              </div>
+            </div>
+            <p class="form-hint">☑ Cliquez le bouton radio à gauche pour marquer la bonne réponse</p>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-accent btn-sm">Ajouter la question</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="togglePanel('add-question-panel')">Annuler</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Questions list -->
+      <div class="card-body p0">
+        {% for item in questions %}
+        <div class="question-item">
+          <div class="question-num">Q{{ loop.index }}</div>
+          <div class="question-body">
+            <div class="question-text">{{ item.q.text }}</div>
+            <div class="answers-list">
+              {% for a in item.answers %}
+              <div class="answer-chip {% if a.is_correct %}answer-correct{% endif %}">
+                {% if a.is_correct %}✓ {% endif %}{{ a.text }}
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <div class="empty-state-sm">Aucune question — ajoutez-en une ci-dessus !</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Take the quiz -->
+    {% if questions %}
+    <div class="card" style="margin-top:1.5rem">
+      <div class="card-header">
+        <h2 class="card-title">Passer le quiz</h2>
+        <button class="btn btn-secondary btn-sm" onclick="togglePanel('take-quiz-panel')">
+          ▶ Commencer
+        </button>
+      </div>
+      <div id="take-quiz-panel" class="slide-panel" style="display:none">
+        <form method="POST" action="{{ url_for('take_quiz', qid=quiz.id) }}" class="panel-form">
+          {% for item in questions %}
+          <div class="quiz-question-block">
+            <div class="quiz-q-num">Question {{ loop.index }}/{{ questions|length }}</div>
+            <div class="quiz-q-text">{{ item.q.text }}</div>
+            <div class="quiz-answers">
+              {% for a in item.answers %}
+              <label class="quiz-answer-label">
+                <input type="radio" name="q_{{ item.q.id }}" value="{{ a.id }}" required>
+                <span class="quiz-answer-text">{{ a.text }}</span>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+          <div class="form-actions">
+            <button type="submit" class="btn btn-accent">Soumettre le quiz</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="togglePanel('take-quiz-panel')">Annuler</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Attempts sidebar -->
+  <div class="detail-sidebar">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Résultats <span class="badge badge-purple">{{ attempts|length }}</span></h2>
+      </div>
+      {% if attempts %}
+      <div class="card-body p0">
+        {% for a in attempts %}
+        <div class="attempt-item">
+          <div class="avatar-sm">{{ a.username[0].upper() }}</div>
+          <div class="attempt-body">
+            <div class="attempt-quiz">{{ a.username }}</div>
+            <div class="attempt-course">{{ a.completed_at[:10] if a.completed_at else '' }}</div>
+          </div>
+          <div class="attempt-score {% if a.score >= 75 %}score-green{% elif a.score >= 50 %}score-amber{% else %}score-red{% endif %}">
+            {{ a.score|round|int }}%
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="card-body">
+        <div class="empty-state-sm">Aucune tentative</div>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if attempts %}
+    <div class="card" style="margin-top:1.5rem">
+      <div class="card-header"><h2 class="card-title">Statistiques</h2></div>
+      <div class="card-body">
+        {% set avg = (attempts|sum(attribute='score')) / attempts|length %}
+        {% set best = attempts|max(attribute='score') %}
+        <div class="stat-row">
+          <span class="stat-row-label">Score moyen</span>
+          <span class="stat-row-value {% if avg >= 75 %}score-green{% elif avg >= 50 %}score-amber{% else %}score-red{% endif %}">
+            {{ avg|round|int }}%
+          </span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-row-label">Meilleur score</span>
+          <span class="stat-row-value score-green">{{ best.score|round|int }}%</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-row-label">Tentatives</span>
+          <span class="stat-row-value">{{ attempts|length }}</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-row-label">Taux de réussite</span>
+          <span class="stat-row-value">
+            {{ ((attempts|selectattr('score', 'ge', 50)|list|length) / attempts|length * 100)|round|int }}%
+          </span>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

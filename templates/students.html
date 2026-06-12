@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Apprenants{% endblock %}
+{% block page_title %}Apprenants{% endblock %}
+{% block page_subtitle %}<p class="page-subtitle">Suivez la progression de vos apprenants</p>{% endblock %}
+
+{% block topbar_actions %}
+<button class="btn btn-accent btn-sm" onclick="togglePanel('add-student-panel')">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  Ajouter un apprenant
+</button>
+{% endblock %}
+
+{% block content %}
+
+<!-- Add student panel -->
+<div id="add-student-panel" class="slide-panel card" style="display:none; margin-bottom:1.5rem">
+  <div class="card-header">
+    <h3 class="card-title">Ajouter un apprenant</h3>
+    <button class="btn btn-ghost btn-sm" onclick="togglePanel('add-student-panel')">✕ Fermer</button>
+  </div>
+  <div class="card-body">
+    <form method="POST" action="{{ url_for('add_student') }}">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Nom complet</label>
+          <input type="text" name="username" class="form-input" placeholder="Alice Dupont" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" class="form-input" placeholder="alice@email.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mot de passe</label>
+          <input type="password" name="password" class="form-input" placeholder="••••••••" required minlength="6">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-accent btn-sm">Ajouter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Search -->
+<form method="GET" class="filters-bar" style="margin-bottom:1.5rem">
+  <div class="input-wrapper">
+    <svg class="input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" name="search" class="form-input search-input" placeholder="Rechercher par nom ou email…" value="{{ search }}">
+  </div>
+  <button type="submit" class="btn btn-secondary btn-sm">Rechercher</button>
+  {% if search %}<a href="{{ url_for('students') }}" class="btn btn-ghost btn-sm">Effacer</a>{% endif %}
+</form>
+
+<!-- TABLE -->
+{% if students %}
+<div class="card">
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Apprenant</th>
+          <th>Email</th>
+          <th>Cours inscrits</th>
+          <th>Complétés</th>
+          <th>Progression moy.</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td>
+            <div class="table-user">
+              <div class="avatar-sm">{{ s.username[0].upper() }}</div>
+              <span class="table-username">{{ s.username }}</span>
+            </div>
+          </td>
+          <td class="text-muted">{{ s.email }}</td>
+          <td class="text-center">
+            <span class="badge badge-blue">{{ s.enrolled }}</span>
+          </td>
+          <td class="text-center">
+            <span class="badge badge-green">{{ s.completed }}</span>
+          </td>
+          <td>
+            <div class="progress-cell">
+              <div class="progress-mini" style="width:120px">
+                <div class="progress-mini-bar" style="width:{{ s.avg_prog|round|int }}%"></div>
+              </div>
+              <span class="progress-mini-text">{{ s.avg_prog|round|int }}%</span>
+            </div>
+          </td>
+          <td>
+            <div class="table-actions">
+              <a href="{{ url_for('student_detail', sid=s.id) }}" class="btn btn-sm btn-secondary">Voir</a>
+              <form method="POST" action="{{ url_for('delete_student', sid=s.id) }}" style="display:inline" onsubmit="return confirm('Supprimer cet apprenant ?')">
+                <button type="submit" class="btn btn-sm btn-ghost btn-danger-ghost">Suppr.</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">👥</div>
+  <h3>Aucun apprenant</h3>
+  <p>{% if search %}Aucun résultat pour "{{ search }}"{% else %}Ajoutez votre premier apprenant !{% endif %}</p>
+  <button class="btn btn-accent" onclick="togglePanel('add-student-panel')">Ajouter un apprenant</button>
+</div>
+{% endif %}
+{% endblock %}

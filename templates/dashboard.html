@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord{% endblock %}
+{% block page_title %}Tableau de bord{% endblock %}
+{% block page_subtitle %}<p class="page-subtitle">Vue d'ensemble de votre plateforme de formation</p>{% endblock %}
+
+{% block content %}
+<!-- STATS CARDS -->
+<div class="stats-grid">
+  <div class="stat-card stat-blue">
+    <div class="stat-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+    </div>
+    <div class="stat-body">
+      <div class="stat-value">{{ stats.courses }}</div>
+      <div class="stat-label">Cours actifs</div>
+    </div>
+    <div class="stat-trend">↑ En ligne</div>
+  </div>
+  <div class="stat-card stat-accent">
+    <div class="stat-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+    </div>
+    <div class="stat-body">
+      <div class="stat-value">{{ stats.students }}</div>
+      <div class="stat-label">Apprenants</div>
+    </div>
+    <div class="stat-trend">Inscrits</div>
+  </div>
+  <div class="stat-card stat-amber">
+    <div class="stat-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    </div>
+    <div class="stat-body">
+      <div class="stat-value">{{ stats.enrollments }}</div>
+      <div class="stat-label">Inscriptions</div>
+    </div>
+    <div class="stat-trend">Total</div>
+  </div>
+  <div class="stat-card stat-green">
+    <div class="stat-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div class="stat-body">
+      <div class="stat-value">{{ stats.completed }}</div>
+      <div class="stat-label">Formations complétées</div>
+    </div>
+    <div class="stat-trend">
+      {% if stats.enrollments > 0 %}{{ ((stats.completed / stats.enrollments) * 100)|round|int }}%{% else %}0%{% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- TWO COLUMN LAYOUT -->
+<div class="dash-grid">
+  <!-- RECENT COURSES -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Cours récents</h2>
+      <a href="{{ url_for('courses') }}" class="card-link">Voir tout →</a>
+    </div>
+    <div class="card-body p0">
+      {% for c in recent_courses %}
+      <div class="list-item">
+        <div class="course-icon-sm" data-cat="{{ c.category }}">{{ c.category[0] if c.category else 'C' }}</div>
+        <div class="list-item-body">
+          <a href="{{ url_for('course_detail', cid=c.id) }}" class="list-item-title">{{ c.title }}</a>
+          <div class="list-item-meta">{{ c.category }} · {{ c.level }} · {{ c.duration }}h</div>
+        </div>
+        <div class="list-item-right">
+          <span class="badge badge-blue">{{ c.enrolled }} inscrits</span>
+        </div>
+      </div>
+      {% else %}
+      <div class="empty-state-sm">Aucun cours pour l'instant</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- RECENT STUDENTS -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Apprenants récents</h2>
+      <a href="{{ url_for('students') }}" class="card-link">Voir tout →</a>
+    </div>
+    <div class="card-body p0">
+      {% for s in recent_students %}
+      <div class="list-item">
+        <div class="avatar-sm">{{ s.username[0].upper() }}</div>
+        <div class="list-item-body">
+          <a href="{{ url_for('student_detail', sid=s.id) }}" class="list-item-title">{{ s.username }}</a>
+          <div class="list-item-meta">{{ s.email }}</div>
+        </div>
+        <div class="list-item-right">
+          <div class="progress-mini">
+            <div class="progress-mini-bar" style="width:{{ (s.avg_prog or 0)|round|int }}%"></div>
+          </div>
+          <span class="progress-mini-text">{{ (s.avg_prog or 0)|round|int }}%</span>
+        </div>
+      </div>
+      {% else %}
+      <div class="empty-state-sm">Aucun apprenant</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- COURSE PROGRESS CHART -->
+<div class="card" style="margin-top:1.5rem">
+  <div class="card-header">
+    <h2 class="card-title">Progression par cours</h2>
+  </div>
+  <div class="card-body">
+    <div class="progress-chart">
+      {% for c in course_stats %}
+      <div class="progress-row">
+        <div class="progress-label">
+          <span class="course-icon-sm sm" data-cat="{{ c.category }}">{{ (c.category or 'C')[0] }}</span>
+          <span class="progress-name">{{ c.title }}</span>
+        </div>
+        <div class="progress-bar-wrapper">
+          <div class="progress-bar">
+            <div class="progress-fill" style="width:{{ (c.avg_prog or 0)|round|int }}%"
+                 data-value="{{ (c.avg_prog or 0)|round|int }}"></div>
+          </div>
+          <span class="progress-pct">{{ (c.avg_prog or 0)|round|int }}%</span>
+        </div>
+        <span class="progress-count">{{ c.total }} inscrits</span>
+      </div>
+      {% else %}
+      <div class="empty-state-sm">Aucune donnée de progression</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

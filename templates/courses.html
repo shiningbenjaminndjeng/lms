@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Cours{% endblock %}
+{% block page_title %}Cours{% endblock %}
+{% block page_subtitle %}<p class="page-subtitle">Gérez vos formations et leur contenu</p>{% endblock %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('new_course') }}" class="btn btn-accent btn-sm">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  Nouveau cours
+</a>
+{% endblock %}
+
+{% block content %}
+<!-- FILTERS -->
+<div class="filters-bar">
+  <form method="GET" class="search-form">
+    <div class="input-wrapper">
+      <svg class="input-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" name="search" class="form-input search-input" placeholder="Rechercher un cours…" value="{{ search }}">
+    </div>
+    <button type="submit" class="btn btn-secondary btn-sm">Rechercher</button>
+    {% if search or current_category %}<a href="{{ url_for('courses') }}" class="btn btn-ghost btn-sm">Effacer</a>{% endif %}
+  </form>
+  <div class="category-pills">
+    <a href="{{ url_for('courses') }}" class="pill {% if not current_category %}pill-active{% endif %}">Tous</a>
+    {% for cat in categories %}
+    <a href="{{ url_for('courses', category=cat) }}" class="pill {% if current_category == cat %}pill-active{% endif %}">{{ cat }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- COURSES GRID -->
+{% if courses %}
+<div class="courses-grid">
+  {% for c in courses %}
+  <div class="course-card">
+    <div class="course-card-header" data-cat="{{ c.category }}">
+      <div class="course-cat-icon">{{ (c.category or 'C')[0] }}</div>
+      <span class="course-level level-{{ c.level|lower|replace(' ','') }}">{{ c.level }}</span>
+    </div>
+    <div class="course-card-body">
+      <div class="course-category-tag">{{ c.category }}</div>
+      <h3 class="course-title"><a href="{{ url_for('course_detail', cid=c.id) }}">{{ c.title }}</a></h3>
+      <p class="course-desc">{{ c.description[:90] ~ '…' if c.description and c.description|length > 90 else c.description }}</p>
+      <div class="course-meta">
+        <span class="course-meta-item">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          {{ c.duration }}h
+        </span>
+        <span class="course-meta-item">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          {{ c.enrolled }} inscrits
+        </span>
+        <span class="course-meta-item">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+          {{ c.lessons }} leçons
+        </span>
+      </div>
+    </div>
+    <div class="course-card-footer">
+      <span class="course-instructor">{{ c.instructor_name }}</span>
+      <div class="course-actions">
+        <a href="{{ url_for('course_detail', cid=c.id) }}" class="btn btn-sm btn-secondary">Voir</a>
+        <a href="{{ url_for('edit_course', cid=c.id) }}" class="btn btn-sm btn-ghost">Éditer</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">📚</div>
+  <h3>Aucun cours trouvé</h3>
+  <p>{% if search %}Aucun résultat pour "{{ search }}"{% else %}Créez votre premier cours !{% endif %}</p>
+  <a href="{{ url_for('new_course') }}" class="btn btn-accent">Créer un cours</a>
+</div>
+{% endif %}
+{% endblock %}

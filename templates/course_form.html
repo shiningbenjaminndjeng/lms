@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} un cours{% endblock %}
+{% block page_title %}{{ action }} un cours{% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <div class="form-card card">
+    <div class="card-header">
+      <h2 class="card-title">{{ action }} un cours</h2>
+      <a href="{{ url_for('courses') }}" class="btn btn-ghost btn-sm">← Retour</a>
+    </div>
+    <div class="card-body">
+      <form method="POST" class="main-form">
+        <div class="form-group">
+          <label class="form-label required">Titre du cours</label>
+          <input type="text" name="title" class="form-input" required
+                 placeholder="ex: Introduction à Python"
+                 value="{{ course.title if course else '' }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea name="description" class="form-input form-textarea" rows="4"
+                    placeholder="Décrivez le contenu et les objectifs du cours…">{{ course.description if course else '' }}</textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label required">Catégorie</label>
+            <input type="text" name="category" class="form-input" required
+                   placeholder="ex: Programmation, Design, Data…"
+                   list="categories-list"
+                   value="{{ course.category if course else '' }}">
+            <datalist id="categories-list">
+              <option value="Programmation">
+              <option value="Data Science">
+              <option value="Design">
+              <option value="DevOps">
+              <option value="Management">
+              <option value="Marketing">
+              <option value="Data">
+            </datalist>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Niveau</label>
+            <select name="level" class="form-input form-select">
+              <option value="Débutant" {% if course and course.level == 'Débutant' %}selected{% endif %}>Débutant</option>
+              <option value="Intermédiaire" {% if course and course.level == 'Intermédiaire' %}selected{% endif %}>Intermédiaire</option>
+              <option value="Avancé" {% if course and course.level == 'Avancé' %}selected{% endif %}>Avancé</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Durée (heures)</label>
+            <input type="number" name="duration" class="form-input" min="1" max="999"
+                   placeholder="20" value="{{ course.duration if course else '' }}">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-accent">
+            {% if action == 'Créer' %}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Créer le cours
+            {% else %}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Enregistrer
+            {% endif %}
+          </button>
+          <a href="{{ url_for('courses') }}" class="btn btn-ghost">Annuler</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
